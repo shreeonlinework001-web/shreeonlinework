@@ -1,0 +1,223 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Shree Online Work Kshipra</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#eef3f9}
+header{background:#0b5ed7;color:#fff;padding:15px;text-align:center}
+.container{padding:15px}
+.card{background:#fff;padding:15px;margin-bottom:15px;border-radius:8px;box-shadow:0 0 8px rgba(0,0,0,.1)}
+input,select,button{width:100%;padding:10px;margin:6px 0}
+button{background:#198754;color:#fff;border:none;cursor:pointer}
+button:hover{opacity:.9}
+.service-text{padding:10px;margin:6px 0;background:#f1f5ff;border-left:5px solid #0b5ed7;cursor:pointer}
+.service-text:hover{background:#dbe4ff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid #ccc;padding:6px;text-align:center}
+.delete{color:red;cursor:pointer}
+.print{color:#0b5ed7;cursor:pointer}
+footer{background:#0b5ed7;color:#fff;padding:10px;text-align:center;font-size:13px}
+.hide{display:none}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox" class="card" style="max-width:400px;margin:60px auto">
+<h3>Admin Login</h3>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p>Default Login: admin / 1234</p>
+</div>
+
+<!-- MAIN -->
+<div id="main" class="hide">
+
+<header>
+<h2>Shree Online Work Kshipra</h2>
+<p>Barlai Road, Kshipra 453771</p>
+<div id="clock"></div>
+</header>
+
+<div class="container">
+
+<!-- SERVICES -->
+<div class="card">
+<h3>MP Online & CSC Services</h3>
+<div class="service-text" onclick="go('https://uidai.gov.in')">Aadhaar Services</div>
+<div class="service-text" onclick="go('https://www.onlineservices.nsdl.com')">PAN Card</div>
+<div class="service-text" onclick="go('https://samagra.gov.in')">Samagra ID</div>
+<div class="service-text" onclick="go('https://mpedistrict.gov.in')">MP e-District</div>
+<div class="service-text" onclick="go('https://digitalseva.csc.gov.in')">CSC Digital Seva</div>
+</div>
+
+<!-- CUSTOMER ENTRY -->
+<div class="card">
+<h3>Customer Entry</h3>
+<input id="cname" placeholder="Customer Name">
+<input id="mobile" placeholder="Mobile Number">
+
+<select id="service">
+<option value="">Select Service</option>
+<option>PAN Card</option>
+<option>Aadhaar Update</option>
+<option>Samagra ID</option>
+<option>Certificate</option>
+<option>Banking Service</option>
+</select>
+
+<select id="payment">
+<option value="">Payment Method</option>
+<option>Cash</option>
+<option>Online</option>
+</select>
+
+<input id="amount" placeholder="Amount">
+<button onclick="saveEntry()">Save Entry</button>
+</div>
+
+<!-- CUSTOMER STORE -->
+<div class="card">
+<h3>Customer Store</h3>
+<table>
+<thead>
+<tr>
+<th>Invoice</th>
+<th>Tracking</th>
+<th>Name</th>
+<th>Mobile</th>
+<th>Service</th>
+<th>Payment</th>
+<th>Amount</th>
+<th>Status</th>
+<th>PDF</th>
+<th>Delete</th>
+</tr>
+</thead>
+<tbody id="list"></tbody>
+</table>
+</div>
+
+</div>
+
+<footer>
+Terms & Conditions Apply<br>
+Owner: Ashok Jethiwal | Mobile: 9752712951
+</footer>
+
+</div>
+
+<script>
+/* LOGIN */
+if(localStorage.getItem("login")==="yes"){showMain();}
+function login(){
+  if(username.value==="admin" && password.value==="1234"){
+    localStorage.setItem("login","yes");
+    showMain();
+  }else{
+    alert("Wrong Username or Password");
+  }
+}
+function showMain(){
+  loginBox.classList.add("hide");
+  main.classList.remove("hide");
+}
+
+/* DATA */
+let data = JSON.parse(localStorage.getItem("customers")) || [];
+
+function saveEntry(){
+  let nameVal = cname.value.trim();
+  let mobileVal = mobile.value.trim();
+  let serviceVal = service.value;
+  let paymentVal = payment.value;
+  let amountVal = amount.value.trim();
+
+  if(nameVal===""){
+    alert("Please enter customer name");
+    return;
+  }
+
+  let obj = {
+    invoice: "INV"+Date.now(),
+    tracking: "TRK"+Math.floor(Math.random()*100000),
+    name: nameVal,
+    mobile: mobileVal,
+    service: serviceVal,
+    payment: paymentVal,
+    amount: amountVal,
+    status: "Completed"
+  };
+
+  data.push(obj);
+  localStorage.setItem("customers",JSON.stringify(data));
+  show();
+
+  cname.value="";
+  mobile.value="";
+  amount.value="";
+}
+
+function show(){
+  list.innerHTML="";
+  data.forEach((e,i)=>{
+    list.innerHTML+=`
+    <tr>
+      <td>${e.invoice}</td>
+      <td>${e.tracking}</td>
+      <td>${e.name}</td>
+      <td>${e.mobile || "-"}</td>
+      <td>${e.service || "-"}</td>
+      <td>${e.payment || "-"}</td>
+      <td>${e.amount || "-"}</td>
+      <td>${e.status}</td>
+      <td class="print" onclick="printInvoice(${i})">PDF</td>
+      <td class="delete" onclick="del(${i})">❌</td>
+    </tr>`;
+  });
+}
+
+function del(i){
+  if(confirm("Delete this entry?")){
+    data.splice(i,1);
+    localStorage.setItem("customers",JSON.stringify(data));
+    show();
+  }
+}
+
+/* PDF */
+function printInvoice(i){
+  let e=data[i];
+  let w=window.open("");
+  w.document.write(`
+    <h2>Shree Online Work Kshipra</h2>
+    <p>Invoice: ${e.invoice}</p>
+    <p>Name: ${e.name}</p>
+    <p>Mobile: ${e.mobile}</p>
+    <p>Service: ${e.service}</p>
+    <p>Payment: ${e.payment}</p>
+    <p>Amount: ₹${e.amount}</p>
+    <p>Status: ${e.status}</p>
+    <br><br>Signature
+  `);
+  w.print();
+  w.close();
+}
+
+/* CLOCK */
+setInterval(()=>{
+  clock.innerHTML=new Date().toLocaleString();
+},1000);
+
+/* LINKS */
+function go(url){window.open(url,"_blank");}
+
+show();
+</script>
+
+</body>
+</html>
